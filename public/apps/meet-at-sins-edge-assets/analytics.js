@@ -4,6 +4,7 @@ import {analyticsConfig} from './analytics-config.js'
 
 export function createJourney(emit) {
   let stage='title', started=false, boardAttempt=0, actionAttempt=0, route='', ending='', complete=false
+  let shareShown=false
   let milestones=new Set(), acquired=false, epilogue=false, revealed=false, last='title', finalBoard=false
   const event=(name,properties={})=>{last=name;emit(name,properties)}
   function finish(code){
@@ -49,7 +50,7 @@ export function createJourney(emit) {
       if(code==='early_exit')route='leave'
       finish(code)
     }
-    if(next==='finale')finish(ending||'other')
+    if(next==='finale'){shareShown=false;finish(ending||'other')}
   }
   function score(black,white){
     if(!started||stage!=='board'||!Number.isInteger(black)||!Number.isInteger(white)||black<0||white<0||black+white>64)return
@@ -67,7 +68,16 @@ export function createJourney(emit) {
     revealed=true;if(ending==='othello_other')ending='othello_hidden'
     event('poster_opened',{route})
   }
-  return {state,score,weapon,poster,snapshot:()=>({stage,last_event:last,ending:ending||'none',started,complete})}
+  function shareMenu(visible){
+    if(!started||stage!=='finale'||!complete||!visible||shareShown)return
+    shareShown=true;event('ending_screen_viewed',{ending,route})
+  }
+  function shareEvent(action,method){
+    if(!shareShown||stage!=='finale')return
+    if(action==='requested')event('share_requested',{ending,route})
+    if(action==='completed'&&['native','copy'].includes(method))event('share_completed',{ending,route,method})
+  }
+  return {state,score,weapon,poster,shareMenu,shareEvent,snapshot:()=>({stage,last_event:last,ending:ending||'none',started,complete})}
 }
 
 export function eventPayload(config,visit,event,properties){
@@ -121,12 +131,13 @@ export function init(config=analyticsConfig){
   }
   const onState=()=>{
     const v=view();journey.state(document.body.dataset.state||'title',v)
-    journey.score(v.black,v.white);journey.weapon($('mag')&&!$('mag').hidden);journey.poster($('wanted')&&!$('wanted').hidden)
+    journey.score(v.black,v.white);journey.weapon($('mag')&&!$('mag').hidden);journey.poster($('wanted')&&!$('wanted').hidden);journey.shareMenu($('finalLinks')&&!$('finalLinks').hidden)
   }
   const observer=new MutationObserver(onState)
   observer.observe(document.body,{attributes:true,attributeFilter:['data-state']})
   for(const name of ['black','white'])if($(name))observer.observe($(name),{childList:true,characterData:true,subtree:true})
-  for(const name of ['mag','wanted'])if($(name))observer.observe($(name),{attributes:true,attributeFilter:['hidden']})
+  for(const name of ['mag','wanted','finalLinks'])if($(name))observer.observe($(name),{attributes:true,attributeFilter:['hidden']})
+  document.addEventListener('sins-edge-share',e=>journey.shareEvent(e.detail?.action,e.detail?.method))
   send('game_visit')
   onState()
   document.addEventListener('visibilitychange',()=>{

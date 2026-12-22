@@ -1,0 +1,80 @@
+// Keep the ending itself silent. The existing game controls when #finalLinks appears.
+export const shareContent=Object.freeze({
+  title:'MEET AT SIN’S EDGE',
+  text:'「一局どうだ。勝ったら、ここを出ていい。」',
+  url:'https://www.watanabegenki.com/apps/meet-at-sins-edge.html'
+})
+export const shareText=()=>`${shareContent.text}\n\n${shareContent.title}\n${shareContent.url}`
+
+// A native share promise can indicate that the sheet handed off the content, not that a post was published.
+export async function shareEnding({nativeShare,copy,manual,emit=()=>{}}){
+  emit('requested')
+  if(nativeShare){
+    try{await nativeShare({...shareContent});emit('completed','native');return 'native'}
+    catch(e){if(e?.name==='AbortError')return 'cancelled'}
+  }
+  try{if(await copy(shareText())){emit('completed','copy');return 'copied'}}catch{}
+  manual(shareContent.url)
+  return 'manual'
+}
+
+export function visibleButtons(links){
+  return Array.from(links.querySelectorAll('button')).filter(b=>!b.hidden&&!b.disabled)
+}
+export function initEndingShare(){
+  const links=document.getElementById('finalLinks')
+  const share=document.getElementById('shareFinal'),back=document.getElementById('returnTitle')
+  const feedback=document.getElementById('shareFeedback'),manual=document.getElementById('shareManual')
+  if(!links||!share||!back||!feedback||!manual)return
+  let busy=false,timer
+  const ready=()=>document.body.dataset.state==='finale'&&!links.hidden
+  const emit=(action,method)=>document.dispatchEvent(new CustomEvent('sins-edge-share',{detail:{action,method}}))
+  const say=(value='')=>{
+    clearTimeout(timer);feedback.textContent=value;feedback.hidden=!value
+    if(value==='COPIED')timer=setTimeout(()=>{feedback.hidden=true},2600)
+  }
+  const copy=async text=>{
+    if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return true}catch{}}
+    const active=document.activeElement,area=document.createElement('textarea')
+    area.value=text;area.readOnly=true;area.style.cssText='position:fixed;left:0;top:0;opacity:0;width:1px;height:1px;'
+    document.body.append(area);area.select()
+    let success=false
+    try{success=!!document.execCommand?.('copy')}catch{}
+    area.remove();active?.focus?.({preventScroll:true});return success
+  }
+  const showManual=url=>{
+    manual.value=url;manual.hidden=false;manual.focus({preventScroll:true});manual.select();say('COPY LINK')
+  }
+  share.addEventListener('click',async()=>{
+    if(!ready()||busy)return
+    busy=true;manual.hidden=true;say()
+    try{
+      const nativeShare=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(shareContent))?d=>navigator.share(d):null
+      const result=await shareEnding({nativeShare,copy,manual:showManual,emit})
+      if(result==='copied'&&ready())say('COPIED')
+    }catch{if(ready())showManual(shareContent.url)}
+    finally{busy=false}
+  })
+  // The game has a global confirm handler for the old return button. Override it
+  // only when the ending menu is visible, so SHARE also works via keyboard.
+  window.addEventListener('keydown',e=>{
+    if(!ready()||e.target===manual||e.ctrlKey||e.metaKey||e.altKey)return
+    const k=e.key.toLowerCase(),items=visibleButtons(links)
+    let index=items.indexOf(document.activeElement)
+    if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&items.length){
+      e.preventDefault();e.stopImmediatePropagation()
+      const step=(k==='arrowup'||k==='arrowleft')?-1:1
+      index=index<0?(step>0?0:items.length-1):(index+step+items.length)%items.length
+      items[index].focus({preventScroll:true});return
+    }
+    if(['enter','e',' '].includes(k)){
+      e.preventDefault();e.stopImmediatePropagation()
+      if(!e.repeat&&!busy)(items[index]||back).click()
+    }
+  },true)
+  const reset=()=>{if(!ready()){say();manual.hidden=true}}
+  const obs=new MutationObserver(reset)
+  obs.observe(document.body,{attributes:true,attributeFilter:['data-state']})
+  obs.observe(links,{attributes:true,attributeFilter:['hidden']})
+}
+if(typeof document!=='undefined')initEndingShare()
