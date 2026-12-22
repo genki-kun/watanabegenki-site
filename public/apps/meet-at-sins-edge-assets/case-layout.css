@@ -1,0 +1,49 @@
+/* Keep the epilogue as a fixed 4:3 reading frame, not a content-sized card. */
+@font-face {
+  font-family: "Sins Edge Mincho";
+  src: url("./case-mincho.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+#end:not(.show-poster) {
+  grid-template-rows: auto minmax(0,1fr) auto;
+  align-content: stretch;
+}
+#end:not(.show-poster) :is(#caseTitle, #casePage, footer button),
+#caseText, #end .caseMeasure {
+  font-family: "Sins Edge Mincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  font-weight: 400;
+}
+#end:not(.show-poster) #caseText, #end .caseMeasure {
+  display: block;
+  min-height: 0;
+  align-self: stretch;
+  padding: 2.1cqw 0 1.2cqw;
+  font-size: clamp(14px,3.05cqw,34px);
+  line-height: 1.54;
+  letter-spacing: .015em;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-shadow: 1px 1px 3px #050807;
+}
+#end:not(.show-poster) #caseText p, #end .caseMeasure p {
+  margin: 0;
+  text-wrap: pretty;
+}
+#end:not(.show-poster) #caseText p+p, #end .caseMeasure p+p {
+  margin-top: .28em;
+}
+#end:not(.show-poster) #caseText p:last-child:nth-child(5),
+#end .caseMeasure p:last-child:nth-child(5) { text-wrap: balance; }
+#end .caseMeasure {
+  position: absolute;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+@container (max-width:570px) {
+  #end:not(.show-poster) #caseText, #end .caseMeasure {
+    font-size: clamp(14px,3.8cqw,20px);
+  }
+}
