@@ -36,6 +36,9 @@ export default function AppsPage() {
                         />
                     ))}
                 </div>
+                <p style={{ marginTop: '1.5rem', fontSize: '0.875rem', textAlign: 'center' }}>
+                    <a href="/apps/meet-at-sins-edge-privacy.html" style={{ color: 'inherit', textDecoration: 'underline' }}>MEET AT SIN’S EDGE のプレイ統計について</a>
+                </p>
             </div>
         </main>
     );
