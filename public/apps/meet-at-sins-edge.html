@@ -504,10 +504,117 @@ body:is([data-state=hunt],[data-state=duel]) #buttons button{transition:filter .
 #buttons button.extra.recovering{filter:brightness(.65)}
 #buttons #punch.inReach svg{stroke:#ffd6e9;filter:drop-shadow(0 0 4px #fc83cb)}
 #buttons #punch.inReach{box-shadow:inset 0 1px 3px #cfc4cd6b,0 3px 0 2px #08090a,0 0 0 5px #181417,0 0 0 6px #ed95bc80,0 0 13px #ff9ac66b}
+
+/* The clearing holds its 4:3 frame when the pad comes back. */
+#snow{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+body:is([data-state=snow],[data-state=letter],[data-state=finale]) :is(#scan,#game,#fx,#fade){visibility:hidden}
+body:is([data-state=snow],[data-state=letter]){background:#050609}
+body[data-state=snow] #unit{box-shadow:none}
+body[data-state=snow] #action{
+ bottom:4%;padding:.66em 2.4em;background:linear-gradient(90deg,#090d1600,#080c14ed 23% 77%,#090d1600);
+ font-size:clamp(16px,2.45cqw,28px);text-shadow:1px 1px 2px #000;animation:appear .28s both
+}
+body[data-state=snow] #controls{display:block;animation:snow-pad 1.8s ease both}
+body[data-state=snow] :is(#cancel,#reticle){display:none}
+body[data-state=snow] #buttons{width:var(--key);height:var(--key)}
+body[data-state=snow] #confirm:disabled{opacity:.44}
+@keyframes snow-pad{0%,48%{opacity:0}100%{opacity:1}}
+@media(min-aspect-ratio:1001/1000){
+ body[data-state=snow] #buttons{left:calc(100% - max(var(--gutter) / 2,var(--key) * .85))}
+}
+@media(min-aspect-ratio:1001/1000) and (pointer:fine) and (min-height:561px){
+ body[data-state=snow]{--w:min(max(69vw,100vw - 364px),133.33333dvh);--gutter:calc((100vw - var(--w)) / 2)}
+ body[data-state=snow] #pad{--cross:clamp(102px,calc(var(--gutter)*.79),160px)}
+ body[data-state=snow] #confirmLabel:after{content:"E";display:block;font:12px Georgia;color:var(--gold);margin-top:.2em}
+}
+@media(max-aspect-ratio:1/1){
+ body[data-state=snow] #buttons{bottom:calc(var(--cross)*.5 - var(--key)*.5 + clamp(26px,7dvh,75px))}
+}
+@media(max-aspect-ratio:1/1) and (max-height:780px){
+ body[data-state=snow] #buttons{bottom:42px}
+}
+
+/* An object held in the dark. No navigation UI over the last shot. */
+body[data-state=letter]{background:#000}
+body[data-state=letter] #unit{background:#000;box-shadow:none}
+body[data-state=letter] #end.show-poster{
+ background:radial-gradient(ellipse at 50% 44%,#242832 0%,#10141af7 36%,#050608 61%,#000 79%);
+ grid-template:100% / 100%;padding:0;animation:appear 1.15s both;
+ --grain:url('./creases.webp');
+ --outline:polygon(0% 1.15%,.95% .85%,1.1% .22%,17% .04%,29% .34%,49% 0%,50% .45%,53% .08%,93% .3%,98% 0%,99.91% .68%,99.7% 33%,100% 49%,99.62% 50%,99.82% 50.8%,99.64% 72%,100% 96%,99.49% 99.73%,83% 99.97%,51% 99.63%,50% 99.15%,49% 99.99%,17% 99.79%,1.22% 100%,.18% 99%,0% 75%,.25% 51.44%,.53% 50%,.07% 49.6%,.24% 2%)
+}
+@media(max-aspect-ratio:1/1){
+ body[data-state=letter] #end.show-poster{--sheet-width:min(76vw,54dvh);height:100dvh}
+}
+#parcel{
+ position:relative;display:block;width:var(--sheet-width);aspect-ratio:1086/1536;
+ perspective:calc(var(--sheet-width) * 3.8);touch-action:none;outline-offset:0;
+ animation:find-paper 1.25s cubic-bezier(.19,.76,.27,1) both
+}
+#end #parcel:disabled{visibility:visible;cursor:default}
+@keyframes find-paper{from{opacity:0;transform:translateY(4%) rotate(-4deg) scale(.91)}to{opacity:1;transform:none}}
+.packet,.row,.leaf,.leaf::before,.leaf::after{
+ position:absolute;inset:0;display:block;transform-style:preserve-3d;pointer-events:none
+}
+.packet{
+ --open-bottom:174deg;--open-right:-177deg;
+ transform:translate3d(25%,25%,0) rotateZ(-8.25deg) rotateY(-6deg) scale(1.17);
+ transform-origin:25% 25%;
+}
+#parcel:not(:disabled) .packet{animation:hesitate 4.8s ease-in-out both infinite}
+@keyframes hesitate{
+ 0%,100%{translate:0 -1%}50%{translate:0 .7%;rotate:1.5deg}
+}
+.row{height:50%;--row:0%;--panel-dim:0}
+.lower{top:50%;--row:100%;transform-origin:50% 0;transform:translateZ(2px) rotateX(var(--open-bottom));--panel-dim:var(--fold-shade,0)}
+.leaf{width:50.04%;--col:0%;--side-dim:0}
+.hinge{left:50%;--col:100%;transform-origin:0 50%;transform:translateZ(.85px) rotateY(var(--open-right));--side-dim:var(--side-shade,0)}
+.leaf::before,.leaf::after{
+ content:"";transform-style:flat;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ background-size:200% 200%;background-position:var(--col) var(--row);
+ box-shadow:inset 1px 0 #c8b39166,inset -1px 0 #83634c4f,inset 0 -1px #4934286b;
+ filter:brightness(calc(1 - var(--panel-dim) - var(--side-dim)))
+}
+.leaf::before{
+ background-image:var(--grain),url('./wanted.webp');
+ background-blend-mode:multiply;filter:saturate(.78) brightness(calc(1.09 - var(--panel-dim) - var(--side-dim)))
+}
+.leaf::after{
+ background-image:linear-gradient(#ddd2bace,#c6b294cd),url('./wanted.webp'),var(--grain);
+ background-blend-mode:normal,soft-light,normal;
+ transform:rotateY(180deg);box-shadow:0 1px 0 #896e55,inset 0 0 2px #916e4aab;
+}
+.lower .leaf:not(.hinge)::after{
+ background-image:linear-gradient(151deg,#f8f1d71c 32%,#51352921 81%,#583c3299),var(--grain);
+ background-blend-mode:multiply;
+ transform:rotateX(180deg) translateZ(1px);
+ clip-path:polygon(2% 1%,4% 0,38% .35%,82% 0,99.2% 1%,99.8% 47%,99.5% 98.7%,62% 99.5%,11% 100%,5% 99.4%,0% 100%,.56% 62%,0% 51%,1.15% 32%,.2% 3%);
+}
+.lower .leaf:not(.hinge)::before{box-shadow:1px -1px #faf0d9,0 2px 0 #bf967c,0 4px #781e1f}
+body[data-state=letter] #wanted{animation:none}
+body[data-state=letter] .paper-drift{animation:hold-open 9s ease-in-out both infinite}
+@keyframes hold-open{
+ 0%,100%{transform:none}
+ 47%{transform:translate3d(0,-1.2%,.5cqw) rotateY(-3.8deg) rotateX(2.4deg) rotateZ(-1.46deg)}
+}
+body[data-state=letter] #wanted .sheet{box-shadow:none}
+body[data-state=letter] #wanted img{
+ filter:saturate(.78) brightness(1.09);clip-path:var(--outline)
+}
+body[data-state=letter] #wanted .sheet::after{
+ background:linear-gradient(90deg,#0000 48%,#2a101224 49.92%,#fff4ce55 50.23%,#0000 52%),
+ linear-gradient(#0000 48%,#22100a26 49.93%,#faeace45 50.25%,#0000 52%),var(--grain) center / 100% 100%;
+ mix-blend-mode:multiply;opacity:.8;animation:none;clip-path:var(--outline)
+}
+body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100% 100%;clip-path:var(--outline)}
+@media(prefers-reduced-motion:reduce){
+ #parcel,#parcel:not(:disabled) .packet,body[data-state=letter] #wanted .paper-drift{animation:none}
+}
 </style></head>
 <body data-state="title">
 <main id="unit">
 <canvas id="game" aria-label="霧に包まれた山小屋"></canvas><canvas id="fx"></canvas><div id="scan"></div>
+<canvas id="snow" width="512" height="384" aria-label="小屋の外の雪原" hidden></canvas>
 <section id="title">
 <h1 class="brand"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE" fetchpriority="high"></h1>
 <nav><button id="start" disabled>START</button></nav>
@@ -552,6 +659,16 @@ body:is([data-state=hunt],[data-state=duel]) #buttons button{transition:filter .
 <section id="end" hidden aria-labelledby="caseTitle">
 <header><h2 id="caseTitle">事件の概要</h2><span id="casePage"></span></header>
 <div id="caseText" aria-live="polite" aria-atomic="true"></div>
+<button type="button" id="parcel" aria-label="折り畳まれた紙を開く" hidden>
+ <span class="packet">
+  <span class="row">
+   <span class="leaf"></span><span class="leaf hinge"></span>
+  </span>
+  <span class="row lower">
+   <span class="leaf"></span><span class="leaf hinge"></span>
+  </span>
+ </span>
+</button>
 <div id="wanted" hidden tabindex="0" role="group" aria-label="手配書。ドラッグまたは矢印キーで回転、タップまたは決定キーで正面に戻す">
  <div class="paper-drift"><div class="sheet">
   <img id="wantedTitle" src="./wanted.webp" width="1086" height="1536" fetchpriority="low" draggable="false" alt="重要指名手配　見立真一（みたて しんいち）　懸賞金上限額600万円">
