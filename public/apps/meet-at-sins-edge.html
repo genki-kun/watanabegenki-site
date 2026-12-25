@@ -611,7 +611,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
  #parcel,#parcel:not(:disabled) .packet,body[data-state=letter] #wanted .paper-drift{animation:none}
 }
 </style><meta property="og:type" content="website"><meta property="og:title" content="MEET AT SIN’S EDGE"><meta property="og:description" content="「一局どうだ。勝ったら、ここを出ていい。」霧に包まれた山小屋を舞台にしたPS1風短編ゲーム。"><meta property="og:url" content="https://www.watanabegenki.com/apps/meet-at-sins-edge.html"><meta property="og:image" content="https://www.watanabegenki.com/apps/meet-at-sins-edge-assets/title.png"><meta property="og:image:alt" content="MEET AT SIN’S EDGE タイトルロゴ"><meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="./ending-share.css?v=cards2"><link rel="preload" as="font" href="./case-mincho.woff" type="font/woff" crossorigin><link rel="stylesheet" href="./case-layout.css"></head>
+<link rel="stylesheet" href="./ending-share.css?v=labels4"><link rel="preload" as="font" href="./case-mincho.woff" type="font/woff" crossorigin><link rel="stylesheet" href="./case-layout.css"></head>
 <body data-state="title">
 <main id="unit">
 <canvas id="game" aria-label="霧に包まれた山小屋"></canvas><canvas id="fx"></canvas><div id="scan"></div>
@@ -681,7 +681,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 </section>
 <section id="finale" hidden aria-label="エンディング">
 <div class="splash"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE"></div>
-<div id="finalLinks" hidden><button id="retryFinal" hidden>RETRY</button><button id="shareX" type="button" aria-label="Xでシェア">SHARE ON X</button><button id="shareFinal" type="button" aria-label="その他の共有方法">MORE</button><button id="returnTitle">BACK TO TITLE</button><p id="shareFeedback" role="status" hidden></p><textarea id="shareManual" aria-label="共有する投稿文とリンク" rows="2" readonly hidden></textarea></div>
+<div id="finalLinks" hidden><div id="finalChoices"><button id="retryFinal" hidden>もう一度</button><button id="returnTitle">タイトルへ戻る</button></div><div id="finalShare"><button id="shareX" type="button">Xでシェア</button><button id="shareFinal" type="button">その他の共有</button></div><p id="shareFeedback" role="status" hidden></p><textarea id="shareManual" aria-label="共有する投稿文とリンク" rows="2" readonly hidden></textarea></div>
 </section>
 </main>
 <div id="controls">
@@ -713,7 +713,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 <div id="loading"><div class="splash"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE" fetchpriority="high"></div></div>
 <script type="module" src="./game.js?v=poster5"></script>
 <script type="module" src="./analytics.js?v=cards2"></script>
-<script type="module" src="./ending-share.js?v=cards3"></script><script type="text/plain" id="licenses">The MIT License
+<script type="module" src="./ending-share.js?v=labels4"></script><script type="text/plain" id="licenses">The MIT License
 
 Copyright © 2010-2024 three.js authors
 

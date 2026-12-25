@@ -47,8 +47,7 @@ function bindShareMenu(stage,...ids){
   const emit=(action,method)=>document.dispatchEvent(new CustomEvent('sins-edge-share',{detail:{action,method}}))
   const say=(value='')=>{
     clearTimeout(timer);feedback.textContent=value;feedback.hidden=!value
-    if(stage==='after')feedback.textContent=({'COPIED':'コピーしました','COPY TEXT':'投稿文をコピー'})[value]||value
-    if(value==='COPIED')timer=setTimeout(()=>{feedback.hidden=true},2600)
+    if(value==='コピーしました')timer=setTimeout(()=>{feedback.hidden=true},2600)
   }
   const copy=async text=>{
     if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return true}catch{}}
@@ -61,7 +60,7 @@ function bindShareMenu(stage,...ids){
   }
   const showManual=text=>{
     if(!ready())return
-    manual.value=text;manual.hidden=false;manual.focus({preventScroll:true});manual.select();say('COPY TEXT')
+    manual.value=text;manual.hidden=false;manual.focus({preventScroll:true});manual.select();say('投稿文をコピー')
   }
   const current=()=>contentForEnding(document.body.dataset.ending)
   x.addEventListener('click',()=>{
@@ -78,7 +77,7 @@ function bindShareMenu(stage,...ids){
     try{
       const nativeShare=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(content))?d=>navigator.share(d):null
       const result=await shareEnding({content,nativeShare,copy,manual:showManual,emit})
-      if(result==='copied'&&ready())say('COPIED')
+      if(result==='copied'&&ready())say('コピーしました')
     }catch{if(ready())showManual(shareText(content))}
     finally{busy=false}
   })
