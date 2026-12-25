@@ -4,17 +4,34 @@ export const shareContent=Object.freeze({
   text:'「一局どうだ。勝ったら、ここを出ていい。」',
   url:'https://www.watanabegenki.com/apps/meet-at-sins-edge.html'
 })
-export const shareText=()=>`${shareContent.text}\n\n${shareContent.title}\n${shareContent.url}`
+// Only expose the stone colour, never a game-state or preview link.
+const colors=new Map([
+  ['snow','red'],['caught','black'],['hidden','white'],['spare','gray'],['leave','glass'],
+  ['shot','red'],['miss','gray'],['empty','gray']
+])
+export function contentForEnding(ending){
+  const color=colors.get(ending)
+  if(!color)return shareContent
+  return {...shareContent,url:shareContent.url.replace(/\.html$/, '/'+color+'.html')}
+}
+const caption=content=>`${content.text}\n\n${content.title}`
+export const shareText=(content=shareContent)=>`${caption(content)}\n${content.url}`
+export function xIntent(content){
+  const url=new URL('https://x.com/intent/tweet')
+  url.searchParams.set('text',caption(content))
+  url.searchParams.set('url',content.url)
+  return url.href
+}
 
 // A native share promise can indicate that the sheet handed off the content, not that a post was published.
-export async function shareEnding({nativeShare,copy,manual,emit=()=>{}}){
+export async function shareEnding({content=shareContent,nativeShare,copy,manual,emit=()=>{}}){
   emit('requested')
   if(nativeShare){
-    try{await nativeShare({...shareContent});emit('completed','native');return 'native'}
+    try{await nativeShare({...content});emit('completed','native');return 'native'}
     catch(e){if(e?.name==='AbortError')return 'cancelled'}
   }
-  try{if(await copy(shareText())){emit('completed','copy');return 'copied'}}catch{}
-  manual(shareContent.url)
+  try{if(await copy(shareText(content))){emit('completed','copy');return 'copied'}}catch{}
+  manual(content.url)
   return 'manual'
 }
 
@@ -45,14 +62,23 @@ export function initEndingShare(){
   const showManual=url=>{
     manual.value=url;manual.hidden=false;manual.focus({preventScroll:true});manual.select();say('COPY LINK')
   }
+  const current=()=>contentForEnding(document.body.dataset.ending)
+  document.getElementById('shareX')?.addEventListener('click',()=>{
+    if(!ready()||busy)return
+    manual.hidden=true;say()
+    const intent=xIntent(current())
+    emit('requested','x')
+    window.open(intent,'_blank','noopener,noreferrer')
+  })
   share.addEventListener('click',async()=>{
     if(!ready()||busy)return
+    const content=current()
     busy=true;manual.hidden=true;say()
     try{
-      const nativeShare=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(shareContent))?d=>navigator.share(d):null
-      const result=await shareEnding({nativeShare,copy,manual:showManual,emit})
+      const nativeShare=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(content))?d=>navigator.share(d):null
+      const result=await shareEnding({content,nativeShare,copy,manual:showManual,emit})
       if(result==='copied'&&ready())say('COPIED')
-    }catch{if(ready())showManual(shareContent.url)}
+    }catch{if(ready())showManual(content.url)}
     finally{busy=false}
   })
   // The game has a global confirm handler for the old return button. Override it
