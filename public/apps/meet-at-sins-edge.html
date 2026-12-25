@@ -611,7 +611,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
  #parcel,#parcel:not(:disabled) .packet,body[data-state=letter] #wanted .paper-drift{animation:none}
 }
 </style><meta property="og:type" content="website"><meta property="og:title" content="MEET AT SIN’S EDGE"><meta property="og:description" content="「一局どうだ。勝ったら、ここを出ていい。」霧に包まれた山小屋を舞台にしたPS1風短編ゲーム。"><meta property="og:url" content="https://www.watanabegenki.com/apps/meet-at-sins-edge.html"><meta property="og:image" content="https://www.watanabegenki.com/apps/meet-at-sins-edge-assets/title.png"><meta property="og:image:alt" content="MEET AT SIN’S EDGE タイトルロゴ"><meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="./ending-share.css?v=cards1"><link rel="preload" as="font" href="./case-mincho.woff" type="font/woff" crossorigin><link rel="stylesheet" href="./case-layout.css"></head>
+<link rel="stylesheet" href="./ending-share.css?v=cards2"><link rel="preload" as="font" href="./case-mincho.woff" type="font/woff" crossorigin><link rel="stylesheet" href="./case-layout.css"></head>
 <body data-state="title">
 <main id="unit">
 <canvas id="game" aria-label="霧に包まれた山小屋"></canvas><canvas id="fx"></canvas><div id="scan"></div>
@@ -655,7 +655,8 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
  <div id="crosshair" hidden></div>
  <div id="flare"></div><div id="shutter"></div>
 </div>
-<div id="aftermath" hidden><p id="outcome"></p><div id="lastChoices"><button id="again" class="choice">もう一度</button><button id="backToTitle">タイトルへ戻る</button></div></div>
+<div id="aftermath" hidden><p id="outcome"></p><div id="lastChoices"><button id="again" class="choice">もう一度</button><button id="backToTitle">タイトルへ戻る</button></div>
+<div id="afterShare"><button id="afterX" type="button">Xでシェア</button><button id="afterMore" type="button">その他の共有</button><p id="afterFeedback" role="status" hidden></p><input id="afterManual" aria-label="共有リンク" type="text" readonly hidden></div></div>
 <div id="fade"></div>
 <section id="end" hidden aria-labelledby="caseTitle">
 <header><h2 id="caseTitle">事件の概要</h2><span id="casePage"></span></header>
@@ -710,9 +711,9 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 <button class="choice" id="resume">ゲームに戻る</button><button id="home">タイトルへ戻る</button>
 </article></section>
 <div id="loading"><div class="splash"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE" fetchpriority="high"></div></div>
-<script type="module" src="./game.js?v=cards1"></script>
-<script type="module" src="./analytics.js"></script>
-<script type="module" src="./ending-share.js?v=cards1"></script><script type="text/plain" id="licenses">The MIT License
+<script type="module" src="./game.js?v=cards2"></script>
+<script type="module" src="./analytics.js?v=cards2"></script>
+<script type="module" src="./ending-share.js?v=cards2"></script><script type="text/plain" id="licenses">The MIT License
 
 Copyright © 2010-2024 three.js authors
 

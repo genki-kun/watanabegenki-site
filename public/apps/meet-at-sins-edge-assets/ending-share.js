@@ -1,4 +1,3 @@
-// Keep the ending itself silent. The existing game controls when #finalLinks appears.
 export const shareContent=Object.freeze({
   title:'MEET AT SIN’S EDGE',
   text:'「一局どうだ。勝ったら、ここを出ていい。」',
@@ -39,15 +38,18 @@ export function visibleButtons(links){
   return Array.from(links.querySelectorAll('button')).filter(b=>!b.hidden&&!b.disabled)
 }
 export function initEndingShare(){
-  const links=document.getElementById('finalLinks')
-  const share=document.getElementById('shareFinal'),back=document.getElementById('returnTitle')
-  const feedback=document.getElementById('shareFeedback'),manual=document.getElementById('shareManual')
-  if(!links||!share||!back||!feedback||!manual)return
+  bindShareMenu('after','aftermath','afterX','afterMore','afterFeedback','afterManual','backToTitle')
+  bindShareMenu('finale','finalLinks','shareX','shareFinal','shareFeedback','shareManual','returnTitle')
+}
+function bindShareMenu(stage,...ids){
+  const [links,x,share,feedback,manual,back]=ids.map(id=>document.getElementById(id))
+  if(!links||!x||!share||!back||!feedback||!manual)return
   let busy=false,timer
-  const ready=()=>document.body.dataset.state==='finale'&&!links.hidden
+  const ready=()=>document.body.dataset.state===stage&&!links.hidden
   const emit=(action,method)=>document.dispatchEvent(new CustomEvent('sins-edge-share',{detail:{action,method}}))
   const say=(value='')=>{
     clearTimeout(timer);feedback.textContent=value;feedback.hidden=!value
+    if(stage==='after')feedback.textContent=({'COPIED':'コピーしました','COPY LINK':'リンクをコピー'})[value]||value
     if(value==='COPIED')timer=setTimeout(()=>{feedback.hidden=true},2600)
   }
   const copy=async text=>{
@@ -60,10 +62,11 @@ export function initEndingShare(){
     area.remove();active?.focus?.({preventScroll:true});return success
   }
   const showManual=url=>{
+    if(!ready())return
     manual.value=url;manual.hidden=false;manual.focus({preventScroll:true});manual.select();say('COPY LINK')
   }
   const current=()=>contentForEnding(document.body.dataset.ending)
-  document.getElementById('shareX')?.addEventListener('click',()=>{
+  x.addEventListener('click',()=>{
     if(!ready()||busy)return
     manual.hidden=true;say()
     const intent=xIntent(current())
@@ -95,7 +98,8 @@ export function initEndingShare(){
     }
     if(['enter','e',' '].includes(k)){
       e.preventDefault();e.stopImmediatePropagation()
-      if(!e.repeat&&!busy)(items[index]||back).click()
+      const fallback=stage==='after'?items[0]:back
+      if(!e.repeat&&!busy)(items[index]||fallback).click()
     }
   },true)
   const reset=()=>{if(!ready()){say();manual.hidden=true}}

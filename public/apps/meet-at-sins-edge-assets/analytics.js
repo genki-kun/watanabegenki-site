@@ -9,7 +9,7 @@ export function createJourney(emit) {
   const event=(name,properties={})=>{last=name;emit(name,properties)}
   function finish(code){
     if(complete)return
-    ending=code;complete=true;event('game_completed',{ending,route:route||'other'})
+    ending=code;complete=true;shareShown=false;event('game_completed',{ending,route:route||'other'})
   }
   function state(next,view={}){
     if(next===stage)return
@@ -50,7 +50,7 @@ export function createJourney(emit) {
       if(code==='early_exit')route='leave'
       finish(code)
     }
-    if(next==='finale'){shareShown=false;finish(ending||'other')}
+    if(next==='finale')finish(ending||'other')
   }
   function score(black,white){
     if(!started||stage!=='board'||!Number.isInteger(black)||!Number.isInteger(white)||black<0||white<0||black+white>64)return
@@ -69,11 +69,11 @@ export function createJourney(emit) {
     event('poster_opened',{route})
   }
   function shareMenu(visible){
-    if(!started||stage!=='finale'||!complete||!visible||shareShown)return
+    if(!started||!['after','finale'].includes(stage)||!complete||!visible||shareShown)return
     shareShown=true;event('ending_screen_viewed',{ending,route})
   }
   function shareEvent(action,method){
-    if(!shareShown||stage!=='finale')return
+    if(!shareShown||!['after','finale'].includes(stage))return
     if(action==='requested')event('share_requested',{ending,route})
     if(action==='completed'&&['native','copy'].includes(method))event('share_completed',{ending,route,method})
   }
@@ -131,7 +131,7 @@ export function init(config=analyticsConfig){
   }
   const onState=()=>{
     const v=view();journey.state(document.body.dataset.state||'title',v)
-    journey.score(v.black,v.white);journey.weapon($('mag')&&!$('mag').hidden);journey.poster($('wanted')&&!$('wanted').hidden);journey.shareMenu($('finalLinks')&&!$('finalLinks').hidden)
+    journey.score(v.black,v.white);journey.weapon($('mag')&&!$('mag').hidden);journey.poster($('wanted')&&!$('wanted').hidden);journey.shareMenu(document.body.dataset.state==='after' || ($('finalLinks')&&!$('finalLinks').hidden))
   }
   const observer=new MutationObserver(onState)
   observer.observe(document.body,{attributes:true,attributeFilter:['data-state']})

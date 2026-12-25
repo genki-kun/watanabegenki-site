@@ -17,9 +17,22 @@
 @container (max-width:340px){
  #finalLinks:has(#retryFinal:not([hidden])) button{font-size:12px;letter-spacing:.1em}
 }
-#shareFeedback{position:absolute;bottom:calc(100% + 3px);left:0;right:0;margin:0;text-align:center;color:#c1c0b8;font-size:clamp(12px,1.45cqw,16px);letter-spacing:.16em}
-#shareManual{position:absolute;bottom:calc(100% + 1.6rem);width:min(90%,26rem);font:14px/1.5 system-ui,sans-serif;background:#151515;color:#ddd;border:1px solid #777;padding:.4em;box-sizing:border-box}
+#shareFeedback,#afterFeedback{position:absolute;bottom:calc(100% + 3px);left:0;right:0;margin:0;text-align:center;color:#c1c0b8;font-size:clamp(12px,1.45cqw,16px);letter-spacing:.16em}
+#shareManual,#afterManual{position:absolute;bottom:calc(100% + 1.6rem);width:min(90%,26rem);font:14px/1.5 system-ui,sans-serif;background:#151515;color:#ddd;border:1px solid #777;padding:.4em;box-sizing:border-box}
 @container (max-width:400px){
  #finalLinks:not([hidden]){bottom:4%}
  #finalLinks button{min-height:38px}
 }
+
+/* These outcomes offer a retry before the logo screen. */
+#afterShare{
+ position:relative;display:flex;justify-content:center;align-items:center;
+ margin:clamp(10px,2.2cqw,28px) auto 0;padding-top:clamp(6px,1.2cqw,16px);
+ width:min(100%,30em);gap:clamp(1em,5cqw,3em);border-top:1px solid #af9c763d;
+ font-size:clamp(14px,1.9cqw,21px);line-height:1.5;
+}
+#afterShare button{min-height:44px;white-space:nowrap;color:#d1c7b3}
+#afterShare #afterX{color:#ffe0a1}
+#afterShare button:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.35em}
+#afterFeedback{bottom:auto;top:100%}
+#afterManual{bottom:auto;top:calc(100% + 1.5rem)}
