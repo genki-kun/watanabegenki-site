@@ -656,7 +656,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
  <div id="flare"></div><div id="shutter"></div>
 </div>
 <div id="aftermath" hidden><p id="outcome"></p><div id="lastChoices"><button id="again" class="choice">もう一度</button><button id="backToTitle">タイトルへ戻る</button></div>
-<div id="afterShare"><button id="afterX" type="button">Xでシェア</button><button id="afterMore" type="button">その他の共有</button><p id="afterFeedback" role="status" hidden></p><input id="afterManual" aria-label="共有リンク" type="text" readonly hidden></div></div>
+<div id="afterShare"><button id="afterX" type="button">Xでシェア</button><button id="afterMore" type="button">その他の共有</button><p id="afterFeedback" role="status" hidden></p><textarea id="afterManual" aria-label="共有する投稿文とリンク" rows="2" readonly hidden></textarea></div></div>
 <div id="fade"></div>
 <section id="end" hidden aria-labelledby="caseTitle">
 <header><h2 id="caseTitle">事件の概要</h2><span id="casePage"></span></header>
@@ -681,7 +681,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 </section>
 <section id="finale" hidden aria-label="エンディング">
 <div class="splash"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE"></div>
-<div id="finalLinks" hidden><button id="retryFinal" hidden>RETRY</button><button id="shareX" type="button" aria-label="Xでシェア">SHARE ON X</button><button id="shareFinal" type="button" aria-label="その他の共有方法">MORE</button><button id="returnTitle">BACK TO TITLE</button><p id="shareFeedback" role="status" hidden></p><input id="shareManual" aria-label="共有リンク" type="text" readonly hidden></div>
+<div id="finalLinks" hidden><button id="retryFinal" hidden>RETRY</button><button id="shareX" type="button" aria-label="Xでシェア">SHARE ON X</button><button id="shareFinal" type="button" aria-label="その他の共有方法">MORE</button><button id="returnTitle">BACK TO TITLE</button><p id="shareFeedback" role="status" hidden></p><textarea id="shareManual" aria-label="共有する投稿文とリンク" rows="2" readonly hidden></textarea></div>
 </section>
 </main>
 <div id="controls">
@@ -713,7 +713,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 <div id="loading"><div class="splash"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE" fetchpriority="high"></div></div>
 <script type="module" src="./game.js?v=cards2"></script>
 <script type="module" src="./analytics.js?v=cards2"></script>
-<script type="module" src="./ending-share.js?v=cards2"></script><script type="text/plain" id="licenses">The MIT License
+<script type="module" src="./ending-share.js?v=cards3"></script><script type="text/plain" id="licenses">The MIT License
 
 Copyright © 2010-2024 three.js authors
 

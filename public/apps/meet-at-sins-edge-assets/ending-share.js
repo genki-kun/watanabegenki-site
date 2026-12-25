@@ -1,6 +1,5 @@
 export const shareContent=Object.freeze({
-  title:'MEET AT SIN’S EDGE',
-  text:'「一局どうだ。勝ったら、ここを出ていい。」',
+  text:"MEET AT SIN'S EDGE をクリアしました！\n#MEETATSINSEDGE #見立真一",
   url:'https://www.watanabegenki.com/apps/meet-at-sins-edge.html'
 })
 // Only expose the stone colour, never a game-state or preview link.
@@ -13,11 +12,10 @@ export function contentForEnding(ending){
   if(!color)return shareContent
   return {...shareContent,url:shareContent.url.replace(/\.html$/, '/'+color+'.html')}
 }
-const caption=content=>`${content.text}\n\n${content.title}`
-export const shareText=(content=shareContent)=>`${caption(content)}\n${content.url}`
+export const shareText=(content=shareContent)=>`${content.text}\n${content.url}`
 export function xIntent(content){
   const url=new URL('https://x.com/intent/tweet')
-  url.searchParams.set('text',caption(content))
+  url.searchParams.set('text',content.text)
   url.searchParams.set('url',content.url)
   return url.href
 }
@@ -30,7 +28,7 @@ export async function shareEnding({content=shareContent,nativeShare,copy,manual,
     catch(e){if(e?.name==='AbortError')return 'cancelled'}
   }
   try{if(await copy(shareText(content))){emit('completed','copy');return 'copied'}}catch{}
-  manual(content.url)
+  manual(shareText(content))
   return 'manual'
 }
 
@@ -49,7 +47,7 @@ function bindShareMenu(stage,...ids){
   const emit=(action,method)=>document.dispatchEvent(new CustomEvent('sins-edge-share',{detail:{action,method}}))
   const say=(value='')=>{
     clearTimeout(timer);feedback.textContent=value;feedback.hidden=!value
-    if(stage==='after')feedback.textContent=({'COPIED':'コピーしました','COPY LINK':'リンクをコピー'})[value]||value
+    if(stage==='after')feedback.textContent=({'COPIED':'コピーしました','COPY TEXT':'投稿文をコピー'})[value]||value
     if(value==='COPIED')timer=setTimeout(()=>{feedback.hidden=true},2600)
   }
   const copy=async text=>{
@@ -61,9 +59,9 @@ function bindShareMenu(stage,...ids){
     try{success=!!document.execCommand?.('copy')}catch{}
     area.remove();active?.focus?.({preventScroll:true});return success
   }
-  const showManual=url=>{
+  const showManual=text=>{
     if(!ready())return
-    manual.value=url;manual.hidden=false;manual.focus({preventScroll:true});manual.select();say('COPY LINK')
+    manual.value=text;manual.hidden=false;manual.focus({preventScroll:true});manual.select();say('COPY TEXT')
   }
   const current=()=>contentForEnding(document.body.dataset.ending)
   x.addEventListener('click',()=>{
@@ -81,7 +79,7 @@ function bindShareMenu(stage,...ids){
       const nativeShare=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(content))?d=>navigator.share(d):null
       const result=await shareEnding({content,nativeShare,copy,manual:showManual,emit})
       if(result==='copied'&&ready())say('COPIED')
-    }catch{if(ready())showManual(content.url)}
+    }catch{if(ready())showManual(shareText(content))}
     finally{busy=false}
   })
   // The game has a global confirm handler for the old return button. Override it
