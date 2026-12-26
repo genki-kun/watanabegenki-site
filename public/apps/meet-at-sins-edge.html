@@ -21,6 +21,10 @@
 <link rel="preload" as="font" href="./notice-mincho.woff" type="font/woff" crossorigin>
 <style>
 @font-face{font-family:NoticeMincho;src:url("./notice-mincho.woff") format("woff");font-display:swap;font-weight:400}
+/* Keep repeated taps and holds in the game. The share fallback needs native selection. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
 html:has(#loading:not([hidden])){background:#000}
 body #loading{position:fixed;inset:0;z-index:100;background:#000;color:#f0ebe0;display:grid;place-items:center}
 #loading span{font:400 clamp(14px,min(4.65vw,4.6vh),30px)/1.8 NoticeMincho,"Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.12em;padding-left:.12em;white-space:nowrap}
@@ -638,6 +642,13 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 <div id="loading"><span>このゲームはフィクションです</span></div>
 <script>
 {
+ const guardSelection=event=>{
+  if(!(event.target instanceof HTMLTextAreaElement))event.preventDefault()
+ }
+ document.addEventListener('selectstart',guardSelection,true)
+ document.addEventListener('contextmenu',event=>{
+  if(event.pointerType==='touch'||matchMedia('(any-pointer: coarse)').matches)guardSelection(event)
+ },true)
  const notice=document.getElementById('loading')
  const returning=history.state?.sinsEdgeReturn
  if(returning)history.replaceState(null,'')
@@ -659,7 +670,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 <canvas id="game" aria-label="霧に包まれた山小屋"></canvas><canvas id="fx"></canvas><div id="scan"></div>
 <canvas id="snow" width="512" height="384" aria-label="小屋の外の雪原" hidden></canvas>
 <section id="title">
-<h1 class="brand"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE" fetchpriority="high"></h1>
+<h1 class="brand"><img draggable="false" src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE" fetchpriority="high"></h1>
 <nav><button id="start" disabled>START</button></nav>
 </section>
 <div id="tools">
@@ -722,7 +733,7 @@ body[data-state=letter] #wanted .paper-back{background:var(--grain) center / 100
 <footer><button id="retryPage" hidden>もう一度</button><button id="previousPage">前へ</button><button id="nextPage">次へ</button></footer>
 </section>
 <section id="finale" hidden aria-label="エンディング">
-<div class="splash"><img src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE"></div>
+<div class="splash"><img draggable="false" src="./title.png" width="2048" height="2048" alt="MEET AT SIN’S EDGE"></div>
 <div id="finalLinks" hidden><div id="finalChoices"><button id="retryFinal" hidden>もう一度</button><button id="returnTitle">タイトルへ戻る</button></div><div id="finalShare"><button id="shareX" type="button">Xでシェア</button><button id="shareFinal" type="button">その他の共有</button></div><p id="shareFeedback" role="status" hidden></p><textarea id="shareManual" aria-label="共有する投稿文とリンク" rows="2" readonly hidden></textarea></div>
 </section>
 </main>
